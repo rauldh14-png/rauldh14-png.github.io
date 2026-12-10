@@ -1,0 +1,100 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const isProd = import.meta.env.PROD;
+  const posts = await getCollection('blog', (p) => !(isProd && p.data.draft));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const date = d.date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={d.title} description={d.description} sheet="04" type="article">
+  <header class="wrap page-head">
+    <a class="mono back link" href="/blog/">← Blog</a>
+    <p class="kicker" style="margin-top:28px">
+      <time datetime={d.date.toISOString()}>{date}</time> · {minutes} min
+    </p>
+    <h1>{d.title}</h1>
+    <p class="lead">{d.description}</p>
+    {d.draft && <p class="chip red">Borrador · no se publica</p>}
+  </header>
+  <section class="section">
+    <div class="wrap post">
+      <article class="prose">
+        <Content />
+      </article>
+      {
+        toc.length > 2 && (
+          <aside class="toc">
+            <p class="label muted">Índice</p>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a class="link" href={`#${h.slug}`}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .back {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .page-head h1 {
+    font-size: clamp(40px, 6vw, 84px);
+    max-width: 18ch;
+  }
+  .post {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 1100px) {
+    .post {
+      grid-template-columns: 1fr 260px;
+      gap: 80px;
+    }
+    .toc {
+      position: sticky;
+      top: 110px;
+      align-self: start;
+    }
+  }
+  .toc ol {
+    padding-left: 18px;
+    margin: 12px 0 0;
+    font-size: 14.5px;
+    display: grid;
+    gap: 8px;
+  }
+  .toc li::marker {
+    color: var(--red);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  @media (max-width: 1099px) {
+    .toc {
+      display: none;
+    }
+  }
+</style>

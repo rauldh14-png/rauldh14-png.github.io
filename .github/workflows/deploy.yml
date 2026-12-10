@@ -1,0 +1,51 @@
+# Compila el portfolio y lo publica en GitHub Pages.
+# Se ejecuta al hacer push a main y a mano (Actions → Run workflow).
+# Solo se publica dist/ (el resultado de la compilación); no usa secretos.
+name: Desplegar web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compilar
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          ASTRO_TELEMETRY_DISABLED: 1
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

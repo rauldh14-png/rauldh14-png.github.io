@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import { skills, type Level } from '../data/site';
+
+const levelInfo: Record<Level, { n: number; cls: string }> = {
+  Certificado: { n: 4, cls: 'red' },
+  Avanzado: { n: 3, cls: '' },
+  Intermedio: { n: 2, cls: '' },
+  'En formación': { n: 1, cls: 'blue' },
+};
+---
+
+<Base title="Competencias" sheet="03" description="Competencias técnicas de Raúl González: diseño 3D y CAD, simulación FEA/CFD, ingeniería mecánica, programación y documentación técnica.">
+  <header class="wrap page-head">
+    <p class="kicker" data-reveal>Competencias</p>
+    <h1 data-split="load">Herramientas y <em class="remate">método.</em></h1>
+    <p class="lead" data-reveal style="--d:.12s">
+      Niveles sin porcentajes inventados: <b>certificado</b> si lo acredita un examen oficial, <b>avanzado</b> si lo uso con soltura
+      en proyectos reales, <b>intermedio</b> si lo aplico con apoyo y <b>en formación</b> si lo estoy aprendiendo ahora.
+    </p>
+    <ul class="legend mono" data-reveal style="--d:.18s">
+      {
+        (Object.keys(levelInfo) as Level[]).map((l) => (
+          <li>
+            <span class="pips" aria-hidden="true">
+              {[1, 2, 3, 4].map((k) => <i class:list={{ on: k <= levelInfo[l].n }} />)}
+            </span>
+            {l}
+          </li>
+        ))
+      }
+    </ul>
+  </header>
+
+  {
+    skills.map((g) => (
+      <section class="section sk" id={g.code.toLowerCase()}>
+        <div class="wrap grp card" data-spot>
+          <div class="grp-head" data-reveal>
+            <span class="mono code">{g.code}</span>
+            <h2>{g.title.es}</h2>
+            <p class="muted">{g.summary.es}</p>
+          </div>
+          <ul class="items">
+            {g.items.map((it, i) => (
+              <li data-reveal style={`--d:${i * 0.05}s`}>
+                <div>
+                  <span class="name">{it.name.es}</span>
+                  {it.note && <span class="note muted">{it.note.es}</span>}
+                </div>
+                <span class="lvl">
+                  <span class="pips" aria-hidden="true">
+                    {[1, 2, 3, 4].map((k) => (
+                      <i class:list={[{ on: k <= levelInfo[it.level].n }, levelInfo[it.level].cls]} />
+                    ))}
+                  </span>
+                  <span class="mono">{it.level}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .sk {
+    padding: 12px 0;
+  }
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .legend li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .grp {
+    display: grid;
+    gap: 28px;
+    max-width: calc(var(--wrap) - 2 * var(--gutter));
+    padding: clamp(24px, 4vw, 48px);
+  }
+  @media (min-width: 980px) {
+    .grp {
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 72px;
+    }
+    .grp-head {
+      position: sticky;
+      top: 110px;
+      align-self: start;
+    }
+  }
+  .code {
+    font-size: 12px;
+    color: var(--blue);
+    letter-spacing: 0.16em;
+  }
+  .grp-head h2 {
+    font-size: clamp(36px, 4.4vw, 56px);
+    margin: 12px 0 14px;
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .items li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .name {
+    display: block;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .note {
+    display: block;
+    font-size: 13.5px;
+    margin-top: 2px;
+  }
+  .lvl {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .lvl .mono {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .pips {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .pips i {
+    width: 18px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--paper-3);
+  }
+  .pips i.on {
+    background: var(--ink);
+  }
+  .pips i.on.red {
+    background: var(--red);
+  }
+  .pips i.on.blue {
+    background: var(--blue);
+  }
+</style>

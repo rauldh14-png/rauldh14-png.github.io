@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostRow from '../../components/PostRow.astro';
+
+const isProd = import.meta.env.PROD;
+const posts = (await getCollection('blog', (p) => !(isProd && p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<Base title="Blog" sheet="04" description="Notas técnicas de Raúl González sobre diseño mecánico, simulación, materiales y herramientas.">
+  <header class="wrap page-head">
+    <p class="kicker" data-reveal>Blog</p>
+    <h1 data-split="load">Notas de <em class="remate">taller.</em></h1>
+    <p class="lead" data-reveal style="--d:.12s">
+      Explicaciones completas, con sus cálculos y sus fuentes. Suscríbete por <a class="link" href="/rss.xml">RSS</a>.
+    </p>
+    {
+      tags.length > 0 && (
+        <div class="tags" data-reveal style="--d:.18s">
+          <button class="chip on" data-tag="">Todas</button>
+          {tags.map((t) => (
+            <button class="chip" data-tag={t}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </header>
+  <section class="wrap list">
+    {
+      posts.map((p, i) => (
+        <div class="item" data-tags={p.data.tags.join('|')}>
+          <PostRow post={p} i={i} />
+        </div>
+      ))
+    }
+    {posts.length === 0 && <p class="muted">Pronto habrá entradas aquí.</p>}
+  </section>
+</Base>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .tags .chip {
+    background: none;
+    cursor: pointer;
+  }
+  .tags .chip.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .list {
+    border-bottom: 1px solid var(--line);
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+  const items = document.querySelectorAll<HTMLElement>('.item');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      btns.forEach((x) => x.classList.toggle('on', x === b));
+      const t = b.dataset.tag;
+      items.forEach((it) => {
+        it.hidden = !!t && !(it.dataset.tags || '').split('|').includes(t);
+      });
+    }),
+  );
+</script>

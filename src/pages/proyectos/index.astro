@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const isProd = import.meta.env.PROD;
+const projects = (await getCollection('proyectos', (p) => !(isProd && p.data.draft))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Base title="Proyectos" sheet="02" description="Proyectos de Raúl González: geometría de engranajes, automatización con Python, software para un taller y desarrollo web con 3D.">
+  <header class="wrap page-head">
+    <p class="kicker" data-reveal>Proyectos</p>
+    <h1 data-split="load">Trabajo <em class="remate">documentado.</em></h1>
+    <p class="lead" data-reveal style="--d:.12s">
+      Cada proyecto cuenta el problema de partida, lo que hice y lo que aprendí. Los modelos 3D y las simulaciones irán apareciendo
+      aquí a medida que los publique.
+    </p>
+  </header>
+  <section class="section">
+    <div class="wrap grid-3">
+      {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+  </section>
+</Base>

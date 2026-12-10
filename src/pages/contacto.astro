@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactCard from '../components/ContactCard.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contacto" sheet="06" description="Contacta con Raúl González para prácticas, colaboraciones o encargos de diseño 3D, simulación y documentación técnica." alternate={{ es: '/contacto/', en: '/en/#contact' }}>
+  <header class="wrap page-head">
+    <p class="kicker" data-reveal>Contacto</p>
+    <h1 data-split="load">Hablemos de tu <em class="remate">proyecto.</em></h1>
+    <p class="lead" data-reveal>Prácticas, colaboraciones o encargos. Respondo en uno o dos días.</p>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap grid-2 ct">
+      <ContactCard lang="es" />
+      <div class="card" data-spot data-reveal>
+        <span class="label muted">Para que el primer correo sea útil</span>
+        <ol class="steps">
+          <li>Qué pieza o sistema es y para qué sirve.</li>
+          <li>Qué necesitas: modelo 3D, planos, simulación o documentación.</li>
+          <li>Plazo y formato de entrega (STEP, SLDPRT, PDF…).</li>
+        </ol>
+        <button class="btn ghost" type="button" data-copy={site.email} data-done="Copiado"><span data-copy-label>Copiar correo</span></button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ct {
+    align-items: start;
+  }
+  .steps {
+    margin: 16px 0 24px;
+    padding-left: 20px;
+    display: grid;
+    gap: 12px;
+    font-size: 17px;
+  }
+  .steps li::marker {
+    color: var(--red);
+    font-family: var(--f-mono);
+  }
+</style>

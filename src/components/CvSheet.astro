@@ -1,0 +1,264 @@
+---
+import { getCollection } from 'astro:content';
+import { site, skills, timeline, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = en
+  ? { print: 'Printable version · A4', save: 'Save as PDF', profile: 'Profile', edu: 'Education & certifications', skills: 'Skills', proj: 'Selected projects', lang: 'Languages',
+      summary: 'Final-year Mechanical Engineering student (University of Almería), CSWA and CSWP certified in SolidWorks. Focused on simulation engineering (FEA and CFD) and Python automation. Used to documenting work to publication standard, with explicit assumptions and verified results.',
+      langs: 'Spanish (native) · English B1 (Cambridge English)', role: 'Mechanical engineer · 3D design · CFD/FEA simulation' }
+  : { print: 'Versión imprimible · A4', save: 'Guardar como PDF', profile: 'Perfil', edu: 'Formación y certificaciones', skills: 'Competencias', proj: 'Proyectos destacados', lang: 'Idiomas',
+      summary: 'Estudiante de último curso de Ingeniería Mecánica (Universidad de Almería), certificado CSWA y CSWP en SolidWorks. Orientado a la ingeniería de simulación (FEA y CFD) y a la automatización con Python. Acostumbrado a documentar con calidad de publicación, con hipótesis explícitas y resultados verificados.',
+      langs: 'Español (nativo) · Inglés B1 (Cambridge English)', role: 'Ingeniero mecánico · Diseño 3D · Simulación CFD/FEA' };
+
+const projects = (await getCollection('proyectos', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+---
+
+<div class="wrap bar no-print">
+  <p class="mono muted">{L.print}</p>
+  <button class="btn grad" id="print">{L.save} <span class="arr">↓</span></button>
+</div>
+
+<article class="sheet">
+  <header class="cv-head">
+    <div class="mk">RG</div>
+    <div>
+      <h1>{site.name}</h1>
+      <p class="role">{L.role}</p>
+    </div>
+    <ul class="contact mono">
+      <li>{site.email}</li>
+      <li>Motril, Granada · {en ? 'Spain' : 'España'}</li>
+      {site.links.linkedin && <li>{site.links.linkedin.replace(/^https?:\/\//, '')}</li>}
+      <li>{Astro.site?.host ?? ''}</li>
+    </ul>
+  </header>
+
+  <section>
+    <h2><span>01</span>{L.profile}</h2>
+    <p>{L.summary}</p>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2><span>02</span>{L.edu}</h2>
+      <ul class="tl">
+        {timeline.map((t) => (
+          <li>
+            <b>{t.title[lang]}</b>
+            <span>{t.org[lang]}{t.when[lang] !== '—' && <> · {t.when[lang]}</>}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section>
+      <h2><span>03</span>{L.skills}</h2>
+      <ul class="sk">
+        {skills.map((g) => (
+          <li>
+            <b>{g.title[lang]}</b>
+            <span>{g.items.map((i) => i.name[lang]).join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <section>
+    <h2><span>04</span>{L.proj}</h2>
+    <ul class="pj">
+      {projects.map((p) => (
+        <li>
+          <span class="mono code">{p.data.code}</span>
+          <div>
+            <b>{(en && p.data.titleEn) || p.data.title}</b>
+            <span>{(en && p.data.summaryEn) || p.data.summary}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>05</span>{L.lang}</h2>
+    <p>{L.langs}</p>
+  </section>
+</article>
+
+<style>
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 120px;
+    padding-bottom: 22px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .bar p {
+    margin: 0;
+    font-size: 11px;
+  }
+  /* La hoja del CV vuelve a papel y tinta: es un documento */
+  .sheet {
+    --ink: #141312;
+    --ink-2: #6e675d;
+    --line: rgb(20 19 18 / 0.14);
+    --red: #d63a2f;
+    color: var(--ink);
+    background: #f6f3ec;
+    width: min(210mm, calc(100% - 2 * var(--gutter)));
+    margin: 0 auto 60px;
+    padding: clamp(22px, 5vw, 16mm) clamp(20px, 5vw, 16mm);
+    border-radius: 6px;
+    box-shadow: 0 50px 100px -40px rgb(0 0 0 / 0.8);
+    font-size: 10.5pt;
+    line-height: 1.45;
+    position: relative;
+    z-index: 2;
+  }
+  .cv-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 18px;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .contact {
+    grid-column: 1 / -1;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-size: 8.5pt;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--ink-2);
+  }
+  .mk {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #f6f3ec;
+    display: grid;
+    place-items: center;
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 22px;
+  }
+  h1 {
+    font-size: 30pt;
+    line-height: 1;
+  }
+  .role {
+    margin: 4px 0 0;
+    font-family: var(--f-mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  section {
+    margin-top: 14px;
+  }
+  h2 {
+    font-family: var(--f-mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 span {
+    color: var(--red);
+    margin-right: 10px;
+  }
+  .cols {
+    display: grid;
+    gap: 0 24px;
+  }
+  @media (min-width: 700px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  ul.tl,
+  ul.sk,
+  ul.pj {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .tl li,
+  .sk li {
+    display: flex;
+    flex-direction: column;
+  }
+  .tl span,
+  .sk span,
+  .pj span {
+    color: var(--ink-2);
+    font-size: 9.5pt;
+  }
+  b {
+    font-weight: 600;
+  }
+  .pj li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 8px;
+  }
+  .pj div {
+    display: flex;
+    flex-direction: column;
+  }
+  .code {
+    color: var(--red);
+    font-size: 8.5pt;
+    padding-top: 2px;
+  }
+  p {
+    margin: 0;
+  }
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    :global(.hdr),
+    :global(.ftr),
+    :global(.aurora) {
+      display: none !important;
+    }
+    :global(html),
+    :global(body) {
+      background: #fff !important;
+    }
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sheet {
+      width: auto;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      background: #fff;
+    }
+  }
+</style>
+
+<script>
+  document.getElementById('print')?.addEventListener('click', () => window.print());
+</script>

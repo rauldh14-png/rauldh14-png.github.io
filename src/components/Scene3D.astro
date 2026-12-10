@@ -1,0 +1,42 @@
+---
+/** Lienzo de la escena 3D (fijo, detrás del contenido). Se carga cuando la página ya es visible. */
+---
+
+<canvas class="scene3d" aria-hidden="true"></canvas>
+
+<style>
+  .scene3d {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.scene3d');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const hasGL = (() => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  })();
+  if (canvas && hasGL && !conn?.saveData) {
+    const start = () =>
+      import('../scripts/scene3d')
+        .then(({ initScene }) => initScene(canvas))
+        .catch(() => canvas.remove());
+    if ('requestIdleCallback' in window) (window as Window & typeof globalThis).requestIdleCallback(start, { timeout: 1200 });
+    else setTimeout(start, 300);
+  } else {
+    canvas?.remove();
+  }
+</script>

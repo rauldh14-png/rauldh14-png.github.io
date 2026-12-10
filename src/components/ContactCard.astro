@@ -1,0 +1,308 @@
+---
+/**
+ * Tarjeta de contacto con foto (inspirada en una tarjeta de visita digital):
+ * anillo de color animado, datos clave, iconos y llamadas a la acción.
+ * La foto se activa poniendo su ruta en site.photo (src/data/site.ts).
+ */
+import { site, type Lang } from '../data/site';
+import Flag from './Flag.astro';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'es' } = Astro.props;
+const T = lang === 'en' ? { contact: 'Contact', cv: 'View CV', mail: 'Email' } : { contact: 'Contactar', cv: 'Ver CV', mail: 'Correo' };
+const cvHref = lang === 'en' ? '/en/cv/' : '/cv/';
+---
+
+<article class="ccard" data-tilt="6" data-reveal>
+  <span class="glare" aria-hidden="true"></span>
+  <header class="top">
+    <p class="nm">{site.firstName} <span class="remate">{site.lastName}</span></p>
+    <div class="flags">
+      <a href="/" class:list={{ on: lang === 'es' }} aria-label="Español"><Flag code="es" id="c" /></a>
+      <a href="/en/" class:list={{ on: lang === 'en' }} aria-label="English"><Flag code="en" id="c" /></a>
+    </div>
+  </header>
+
+  <div class="photo">
+    <span class="ring" aria-hidden="true"></span>
+    {
+      site.photo ? (
+        <img src={site.photo} alt={site.name} width="240" height="240" loading="lazy" decoding="async" />
+      ) : (
+        <span class="mono-av" aria-label={site.name}>
+          RG
+        </span>
+      )
+    }
+  </div>
+
+  <h3 class="name">{site.name}</h3>
+  <p class="tag">{site.tagline[lang]}</p>
+
+  <ul class="icons">
+    <li>
+      <a href={`mailto:${site.email}`} aria-label={T.mail} title={site.email}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+      </a>
+    </li>
+    {
+      site.links.github && (
+        <li>
+          <a href={site.links.github} target="_blank" rel="me noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="fill">
+              <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+            </svg>
+          </a>
+        </li>
+      )
+    }
+    {
+      site.links.linkedin && (
+        <li>
+          <a href={site.links.linkedin} target="_blank" rel="me noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="fill">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+            </svg>
+          </a>
+        </li>
+      )
+    }
+    <li>
+      <a href={cvHref} aria-label={T.cv}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+      </a>
+    </li>
+  </ul>
+
+  <dl class="rows">
+    {
+      site.card.map((r) => (
+        <div>
+          <dt>{r.k[lang]}</dt>
+          <dd>{r.v[lang]}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="ctas">
+    <a class="btn grad" href={`mailto:${site.email}`} data-magnetic>
+      {T.contact}
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+    </a>
+    <a class="btn ghost" href={cvHref}>{T.cv} <span class="arr">↓</span></a>
+  </div>
+</article>
+
+<style>
+  .ccard {
+    --gx: 50%;
+    --gy: 50%;
+    position: relative;
+    border-radius: 32px;
+    padding: 28px 28px 30px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(92 134 242 / 0.18), transparent 60%),
+      linear-gradient(180deg, rgb(30 29 27 / 0.85), rgb(18 17 16 / 0.9));
+    border: 1px solid rgb(238 233 223 / 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+      0 40px 80px -40px rgb(0 0 0 / 0.8),
+      inset 0 1px 0 rgb(238 233 223 / 0.08);
+    overflow: hidden;
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+    will-change: transform;
+  }
+  .glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(500px circle at var(--gx) var(--gy), rgb(255 255 255 / 0.08), transparent 45%);
+    z-index: 0;
+  }
+  .ccard > *:not(.glare) {
+    position: relative;
+    z-index: 1;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nm {
+    margin: 0;
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .flags {
+    display: flex;
+    gap: 8px;
+  }
+  .flags a {
+    display: grid;
+    place-items: center;
+    padding: 3px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    opacity: 0.55;
+    transition: opacity 0.25s;
+  }
+  .flags a.on {
+    opacity: 1;
+    border-color: var(--text);
+  }
+  .photo {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 28px auto 22px;
+    display: grid;
+    place-items: center;
+  }
+  .ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ef5a4c, #f2a541, #c45ad6, #5c86f2, #6fd3e0, #ef5a4c);
+    animation: spin 8s linear infinite;
+    filter: drop-shadow(0 0 24px rgb(155 108 240 / 0.45));
+  }
+  .ring::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #141312;
+  }
+  .photo img,
+  .mono-av {
+    position: relative;
+    width: 184px;
+    height: 184px;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.6s var(--ease);
+  }
+  .ccard:hover .photo img {
+    filter: grayscale(0) contrast(1);
+  }
+  .mono-av {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(238 233 223 / 0.14), transparent 55%),
+      linear-gradient(145deg, #232120, #121110);
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 72px;
+    letter-spacing: -0.05em;
+    color: var(--text);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .name {
+    text-align: center;
+    font-size: clamp(32px, 3.2vw, 38px);
+    line-height: 1.05;
+  }
+  .tag {
+    text-align: center;
+    margin: 10px 0 0;
+    color: var(--text-2);
+    font-size: 15.5px;
+  }
+  .icons {
+    list-style: none;
+    padding: 20px 0;
+    margin: 20px 0 6px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    border-top: 1px dashed var(--line-strong);
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .icons a {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: var(--text-2);
+    background: rgb(238 233 223 / 0.04);
+    border: 1px solid var(--line);
+    transition:
+      color 0.25s,
+      background 0.25s,
+      transform 0.25s var(--ease);
+  }
+  .icons a:hover {
+    color: var(--text);
+    background: rgb(238 233 223 / 0.1);
+    transform: translateY(-3px);
+  }
+  .icons svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icons svg.fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  .rows {
+    margin: 10px 0 0;
+  }
+  .rows div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .rows dt {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding-top: 2px;
+  }
+  .rows dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    font-size: 15.5px;
+  }
+  .ctas {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .ctas .btn {
+    width: 100%;
+    padding: 16px 22px;
+    font-size: 13px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring {
+      animation: none;
+    }
+  }
+</style>

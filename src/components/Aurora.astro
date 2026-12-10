@@ -1,0 +1,97 @@
+---
+/**
+ * Fondo de la web (v4): sala oscura de taller.
+ *  · luz fría cenital (--cool) y piloto rojo muy tenue (--warm), que derivan despacio
+ *  · papel milimetrado: retícula fina cada 16 px y gruesa cada 80 px (--grid)
+ *  · viñeta
+ * Cada sección con data-mood fija --cool, --warm y --grid (motion.ts los interpola con GSAP).
+ * Solo se animan transform y opacity: barato para la GPU, también en móvil.
+ */
+interface Props {
+  intensity?: number; // 0–1
+}
+const { intensity = 1 } = Astro.props;
+---
+
+<div class="aurora" aria-hidden="true" style={`--i:${intensity}`}>
+  <span class="l cool"></span>
+  <span class="l warm"></span>
+  <span class="grid minor"></span>
+  <span class="grid major"></span>
+  <span class="vignette"></span>
+</div>
+
+<style>
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #0a0a0b;
+    opacity: var(--i);
+  }
+  .l {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform, opacity;
+  }
+  /* Luz cenital fría, arriba a la derecha */
+  .cool {
+    width: 90vmax;
+    height: 70vmax;
+    right: -30vmax;
+    top: -38vmax;
+    background: radial-gradient(closest-side, rgb(150 164 190 / 0.32), transparent 72%);
+    opacity: var(--cool, 0.5);
+    transform: translate3d(calc(var(--p) * -18vw), calc(var(--p) * 12vh), 0);
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  /* Piloto rojo, abajo a la izquierda */
+  .warm {
+    width: 60vmax;
+    height: 60vmax;
+    left: -26vmax;
+    bottom: -34vmax;
+    background: radial-gradient(closest-side, rgb(229 72 59 / 0.3), transparent 70%);
+    opacity: var(--warm, 0.3);
+    transform: translate3d(calc(var(--p) * 14vw), calc(var(--p) * -10vh), 0);
+    animation: drift 34s ease-in-out infinite alternate-reverse;
+  }
+  /* Papel milimetrado que se desvanece hacia los bordes */
+  .grid {
+    position: absolute;
+    inset: -80px 0;
+    background-position: 0 calc(var(--p) * -1200px);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 25%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 25%, transparent 78%);
+  }
+  .minor {
+    background-image:
+      linear-gradient(rgb(236 232 225 / calc(var(--grid, 0.04) * 0.5)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(236 232 225 / calc(var(--grid, 0.04) * 0.5)) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .major {
+    background-image:
+      linear-gradient(rgb(236 232 225 / var(--grid, 0.04)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(236 232 225 / var(--grid, 0.04)) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 45%, rgb(10 10 11 / 0.8) 100%);
+  }
+  @keyframes drift {
+    to {
+      translate: -6vw 5vh;
+      scale: 1.1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .l {
+      animation: none;
+    }
+  }
+</style>

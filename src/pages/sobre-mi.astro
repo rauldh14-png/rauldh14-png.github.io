@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactCard from '../components/ContactCard.astro';
+import { home } from '../i18n/home';
+const T = home.es;
+---
+
+<Base title="Sobre mí" sheet="05" description="Quién es Raúl González: ingeniero mecánico en formación, certificado CSWA y CSWP, orientado a simulación CFD/FEA." alternate={{ es: '/sobre-mi/', en: '/en/#profile' }}>
+  <header class="wrap page-head">
+    <p class="kicker" data-reveal>Sobre mí</p>
+    <h1 data-split="load">Raúl <em class="remate">González.</em></h1>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap about">
+      <div class="prose" data-reveal>
+        {T.about.map((p) => <p set:html={p} />)}
+        <h2>Cómo trabajo</h2>
+        <ul>
+          {T.method.map((m) => <li><strong>{m.k}.</strong> {m.v}</li>)}
+        </ul>
+      </div>
+      <aside class="side"><ContactCard lang="es" /></aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 1000px) {
+    .about {
+      grid-template-columns: 1fr 420px;
+      gap: 80px;
+      align-items: start;
+    }
+    .side {
+      position: sticky;
+      top: 110px;
+    }
+  }
+</style>

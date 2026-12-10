@@ -1,0 +1,15 @@
+---
+interface Props {
+  num: string;
+  title: string;
+  tail?: string;
+  more?: { href: string; label: string };
+}
+const { num, title, tail, more } = Astro.props;
+---
+
+<div class="section-head" data-reveal>
+  <span class="num">{num}</span>
+  <h2>{title}{tail && <> <em class="remate">{tail}</em></>}</h2>
+  {more && <a class="more link" href={more.href}>{more.label} →</a>}
+</div>

@@ -1,0 +1,313 @@
+---
+import { nav, site, type Lang } from '../data/site';
+import Flag from './Flag.astro';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'es' } = Astro.props;
+const links = nav[lang];
+const path = Astro.url.pathname;
+const isActive = (href: string) => !href.includes('#') && path.startsWith(href);
+const cvHref = lang === 'en' ? '/en/cv/' : '/cv/';
+---
+
+<header class="hdr">
+  <div class="pill">
+    <a href={lang === 'en' ? '/en/' : '/'} class="brand" aria-label={`${site.name} · inicio`}>
+      <span class="mark" aria-hidden="true">RG<i></i></span>
+      <span class="who"><b>{site.firstName} <span class="remate">{site.lastName}</span></b></span>
+    </a>
+
+    <nav class="nav" aria-label={lang === 'en' ? 'Main' : 'Principal'}>
+      {
+        links.map((n) => (
+          <a href={n.href} class:list={['nav-a', { on: isActive(n.href) }]} aria-current={isActive(n.href) ? 'page' : undefined}>
+            {n.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="right">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <a href="/" class:list={['flag', { on: lang === 'es' }]} lang="es" aria-label="Español" aria-current={lang === 'es' ? 'true' : undefined}><Flag code="es" id="h" /></a>
+        <a href="/en/" class:list={['flag', { on: lang === 'en' }]} lang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}><Flag code="en" id="h" /></a>
+      </div>
+      <a href={cvHref} class="btn grad cv" data-magnetic>CV <span class="arr">↓</span></a>
+      <button class="burger" aria-expanded="false" aria-controls="menu-movil" aria-label={lang === 'en' ? 'Open menu' : 'Abrir menú'}>
+        <span></span><span></span>
+      </button>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </div>
+
+  <div id="menu-movil" class="drawer" hidden>
+    <div class="wrap">
+      <ol>
+        <li><a href={lang === 'en' ? '/en/' : '/'}><span>00</span>{lang === 'en' ? 'Home' : 'Inicio'}</a></li>
+        {
+          links.map((n, i) => (
+            <li>
+              <a href={n.href}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href={cvHref}><span>{String(links.length + 1).padStart(2, '0')}</span>CV</a></li>
+      </ol>
+      <a class="mail mono" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: fixed;
+    top: 14px;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    padding: 0 clamp(10px, 2.5vw, 28px);
+    transition: transform 0.5s var(--ease);
+  }
+  .hdr.hide {
+    transform: translateY(-130%);
+  }
+  .pill {
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    height: 64px;
+    padding: 0 10px 0 12px;
+    border-radius: 999px;
+    background: rgb(18 17 16 / 0.5);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 40px -20px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+    transition: background 0.4s var(--ease);
+  }
+  .hdr.scrolled .pill {
+    background: rgb(18 17 16 / 0.72);
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--grad);
+    transform-origin: left;
+    transform: scaleX(var(--p));
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 18px;
+    letter-spacing: -0.04em;
+    transition: transform 0.6s var(--ease);
+  }
+  .mark i {
+    position: absolute;
+    right: 5px;
+    bottom: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .brand:hover .mark {
+    transform: rotate(-200deg);
+  }
+  .who b {
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-weight: 500;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .nav {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-a {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    border-radius: 999px;
+    color: var(--text-2);
+    transition:
+      color 0.25s var(--ease),
+      background 0.25s var(--ease);
+  }
+  .nav-a:hover,
+  .nav-a.on {
+    color: var(--text);
+    background: rgb(238 233 223 / 0.07);
+  }
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lang {
+    display: flex;
+    gap: 6px;
+  }
+  .flag {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    opacity: 0.55;
+    transition:
+      opacity 0.25s,
+      border-color 0.25s,
+      transform 0.25s;
+  }
+  .flag:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  .flag.on {
+    opacity: 1;
+    border-color: var(--text);
+  }
+  .cv {
+    padding: 11px 18px;
+    display: none;
+  }
+  .burger {
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    display: grid;
+    place-content: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .burger span {
+    width: 18px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease);
+  }
+  .burger[aria-expanded='true'] span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .burger[aria-expanded='true'] span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  @media (min-width: 640px) {
+    .cv {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 1040px) {
+    .nav {
+      display: flex;
+    }
+    .burger {
+      display: none;
+    }
+  }
+  @media (max-width: 420px) {
+    .who {
+      display: none;
+    }
+  }
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    padding: 110px 0 40px;
+    overflow-y: auto;
+    background: rgb(12 11 11 / 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    animation: drop 0.45s var(--ease);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      clip-path: circle(0% at 92% 40px);
+    }
+    to {
+      opacity: 1;
+      clip-path: circle(150% at 92% 40px);
+    }
+  }
+  .drawer ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 30px;
+  }
+  .drawer li a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 42px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .drawer li a span {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--red);
+  }
+  .mail {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.burger');
+  const drawer = document.getElementById('menu-movil');
+  if (btn && drawer) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      drawer.hidden = !open;
+      document.body.classList.toggle('menu-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  }
+</script>

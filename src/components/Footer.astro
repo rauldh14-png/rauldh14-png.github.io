@@ -1,0 +1,200 @@
+---
+import { site, type Lang } from '../data/site';
+interface Props {
+  title: string;
+  sheet: string;
+  lang?: Lang;
+}
+const { title, sheet, lang = 'es' } = Astro.props;
+const L = lang === 'en'
+  ? { contact: 'Contact', title: 'Title', author: 'Drawn by', scale: 'Scale', format: 'Format', date: 'Date', sheet: 'Sheet', now: 'Now', proj: 'First-angle projection' }
+  : { contact: 'Contacto', title: 'Título', author: 'Autor', scale: 'Escala', format: 'Formato', date: 'Fecha', sheet: 'Hoja', now: 'Ahora', proj: 'Proyección en primer diedro' };
+const build = new Date();
+const fecha = build.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const year = build.getFullYear();
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="kicker">{L.contact}</p>
+        <a class="big" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+      <ul class="social mono">
+        <li><a class="link" href="/blog/">Blog</a></li>
+        <li><a class="link" href="/rss.xml">RSS</a></li>
+        {site.links.linkedin && <li><a class="link" href={site.links.linkedin} rel="me noopener" target="_blank">LinkedIn ↗</a></li>}
+        {site.links.github && <li><a class="link" href={site.links.github} rel="me noopener" target="_blank">GitHub ↗</a></li>}
+        <li><a class="link" href="/ahora/">{L.now}</a></li>
+      </ul>
+    </div>
+
+    <!-- Cajetín de plano -->
+    <div class="cajetin" role="contentinfo" aria-label="Cajetín">
+      <div class="c c-logo">
+        <span class="m">RG</span>
+      </div>
+      <div class="c c-title">
+        <span class="k">{L.title}</span>
+        <span class="v serif">{title}</span>
+      </div>
+      <div class="c"><span class="k">{L.author}</span><span class="v">{site.shortName}</span></div>
+      <div class="c"><span class="k">{L.scale}</span><span class="v">1:1</span></div>
+      <div class="c"><span class="k">{L.format}</span><span class="v">Web</span></div>
+      <div class="c"><span class="k">{L.date}</span><span class="v">{fecha}</span></div>
+      <div class="c"><span class="k">{L.sheet}</span><span class="v">{sheet}</span></div>
+      <div class="c"><span class="k">Rev.</span><span class="v">A</span></div>
+    </div>
+
+    <p class="legal mono">
+      © {year} {site.name} · Motril · Almería · {L.proj}
+      <svg class="diedro" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 6.5 L17 2 L17 18 L2 13.5 Z"></path><circle cx="30" cy="10" r="8"></circle><circle cx="30" cy="10" r="3.5"></circle></svg>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, transparent, rgb(12 11 11 / 0.85) 30%);
+    border-top: 1px solid var(--line);
+    padding: clamp(48px, 7vw, 88px) 0 28px;
+    margin-top: 40px;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 28px;
+    margin-bottom: 44px;
+  }
+  .top .kicker {
+    display: flex;
+  }
+  .big {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: clamp(30px, 5vw, 64px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    border-bottom: 1px solid var(--line-strong);
+    transition: color 0.3s var(--ease);
+    word-break: break-all;
+  }
+  .big:hover {
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .social {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 12px;
+  }
+  .cajetin {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgb(18 17 16 / 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .c {
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .k {
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .v {
+    font-family: var(--f-mono);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v.serif {
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-weight: 400;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  .c-logo {
+    background: var(--ink);
+    color: var(--paper);
+    align-items: center;
+    justify-content: center;
+  }
+  .c-logo .m {
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 30px;
+    letter-spacing: -0.04em;
+  }
+  .c-title {
+    grid-column: span 1;
+  }
+  @media (min-width: 860px) {
+    .cajetin {
+      grid-template-columns: 90px 2.4fr repeat(6, 1fr);
+    }
+    .c {
+      border-bottom: 0;
+    }
+    .c:last-child {
+      border-right: 0;
+    }
+  }
+  @media (max-width: 859px) {
+    .c-logo,
+    .c-title {
+      grid-column: span 2;
+    }
+    .c:nth-child(2n + 2) {
+      border-right: 0;
+    }
+    .c-logo {
+      border-right: 0;
+    }
+    .c:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+  .legal {
+    margin-top: 18px;
+    font-size: 10.5px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .diedro {
+    width: 34px;
+    height: 17px;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.2;
+  }
+</style>

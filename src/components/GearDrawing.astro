@@ -1,0 +1,239 @@
+---
+/**
+ * Plano animado de un engranaje recto de evolvente (m = 4, z = 24, α = 20°).
+ * La geometría se calcula al compilar (src/lib/gear.ts).
+ */
+import { involuteGear } from '../lib/gear';
+
+const m = 4;
+const z = 24;
+const g = involuteGear({ m, z });
+const holes = Array.from({ length: 6 }, (_, i) => {
+  const a = (i * Math.PI) / 3 + Math.PI / 6;
+  return { cx: +(30 * Math.cos(a)).toFixed(3), cy: +(30 * Math.sin(a)).toFixed(3) };
+});
+// Agujero de eje Ø24 con chavetero 8 × 3,3 (DIN 6885)
+const rB = 12;
+const kw = 4; // semiancho del chavetero
+const kt = 15.3; // profundidad desde el centro
+const xk = Math.sqrt(rB * rB - kw * kw);
+const bore = `M ${-kw} ${-xk.toFixed(3)} L ${-kw} ${-kt} L ${kw} ${-kt} L ${kw} ${-xk.toFixed(3)} A ${rB} ${rB} 0 1 1 ${-kw} ${-xk.toFixed(3)} Z`;
+const ra = g.ra;
+---
+
+<figure class="gear" aria-label="Plano de un engranaje recto de 24 dientes, módulo 4, dibujado con su perfil de evolvente">
+  <svg viewBox="-92 -86 184 184" role="img" aria-hidden="false">
+    <title>Engranaje recto z = 24, m = 4, α = 20°</title>
+
+    <!-- Ejes (trazo y punto, rojo) -->
+    <g class="axes">
+      <line x1="-70" y1="0" x2="70" y2="0"></line>
+      <line x1="0" y1="-70" x2="0" y2="70"></line>
+      <circle class="pitch" cx="0" cy="0" r={g.r}></circle>
+    </g>
+
+    <!-- Pieza (gira) -->
+    <g class="part">
+      <path class="draw outline" d={g.path} pathLength="1"></path>
+      <circle class="draw hub" cx="0" cy="0" r="20" pathLength="1"></circle>
+      <circle class="draw web" cx="0" cy="0" r="38" pathLength="1"></circle>
+      {holes.map((h) => <circle class="draw hole" cx={h.cx} cy={h.cy} r="5" pathLength="1" />)}
+      <path class="draw bore" d={bore} pathLength="1"></path>
+    </g>
+
+    <!-- Cotas (azul) -->
+    <g class="dims">
+      <!-- Ø de cabeza -->
+      <line class="ext" x1={-ra} y1="4" x2={-ra} y2="70"></line>
+      <line class="ext" x1={ra} y1="4" x2={ra} y2="70"></line>
+      <line class="dim" x1={-ra + 1} y1="66" x2={ra - 1} y2="66" marker-start="url(#arw)" marker-end="url(#arw)"></line>
+      <text x="0" y="62" text-anchor="middle">Ø{(2 * ra).toFixed(0)}</text>
+      <!-- Ø primitivo, línea de referencia -->
+      <line class="dim" x1={g.r * Math.cos(-0.78)} y1={g.r * Math.sin(-0.78)} x2="58" y2="-62" marker-start="url(#arw)"></line>
+      <line class="dim" x1="58" y1="-62" x2="88" y2="-62"></line>
+      <text x="60" y="-65">Ø{(2 * g.r).toFixed(0)}</text>
+      <!-- Etiqueta de datos -->
+      <text class="tag" x="-90" y="-76">Z 24 · M 4 · α 20°</text>
+      <text class="tag faint" x="-90" y="-69">EVOLVENTE · ISO 53</text>
+    </g>
+
+    <!-- Cursor tipo CAD -->
+    <g class="cursor" aria-hidden="true">
+      <line class="cx" x1="-92" x2="92" y1="0" y2="0"></line>
+      <line class="cy" x1="0" x2="0" y1="-86" y2="98"></line>
+    </g>
+
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 Z" fill="#1E4FD6"></path>
+      </marker>
+    </defs>
+  </svg>
+  <figcaption class="readout mono" aria-hidden="true">
+    <span>X <b data-x>+000.0</b></span><span>Y <b data-y>+000.0</b></span><span>mm</span>
+  </figcaption>
+</figure>
+
+<style>
+  .gear {
+    margin: 0;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .axes line,
+  .axes .pitch {
+    stroke: var(--red);
+    stroke-width: 0.35;
+    stroke-dasharray: 7 1.6 1 1.6;
+    fill: none;
+    opacity: 0;
+    animation: fade 1s 0.2s var(--ease) forwards;
+  }
+  .part {
+    transform-origin: 0 0;
+    animation: spin 140s linear infinite;
+    animation-delay: 2.6s;
+  }
+  .draw {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.7;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 2.6s var(--ease) forwards;
+  }
+  .outline {
+    stroke-width: 0.85;
+  }
+  .hub,
+  .web {
+    stroke-width: 0.45;
+    animation-delay: 0.6s;
+  }
+  .hole {
+    stroke-width: 0.5;
+    animation-delay: 0.9s;
+  }
+  .bore {
+    stroke-width: 0.6;
+    animation-delay: 1.1s;
+  }
+  .dims {
+    opacity: 0;
+    animation: fade 1s 1.8s var(--ease) forwards;
+  }
+  .dims line {
+    stroke: var(--blue);
+    stroke-width: 0.35;
+  }
+  .dims .ext {
+    stroke-width: 0.25;
+  }
+  .dims text {
+    font-family: var(--f-mono);
+    font-size: 5.2px;
+    font-weight: 600;
+    fill: var(--blue);
+    letter-spacing: 0.06em;
+  }
+  .dims .tag {
+    fill: var(--ink);
+    font-size: 4.6px;
+    letter-spacing: 0.18em;
+  }
+  .dims .faint {
+    fill: var(--ink-2);
+  }
+  .cursor line {
+    stroke: var(--blue);
+    stroke-width: 0.25;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .gear.hover .cursor line {
+    opacity: 0.6;
+  }
+  .readout {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    display: flex;
+    gap: 14px;
+    font-size: 10.5px;
+    color: var(--ink-2);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .readout b {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .gear.hover .readout {
+    opacity: 1;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .draw {
+      stroke-dashoffset: 0;
+      stroke-dasharray: none;
+    }
+    .axes line,
+    .axes .pitch,
+    .dims {
+      opacity: 1;
+    }
+    .part {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('.gear');
+  const svg = fig?.querySelector('svg');
+  if (fig && svg && matchMedia('(pointer: fine)').matches) {
+    const cx = svg.querySelector<SVGLineElement>('.cx')!;
+    const cy = svg.querySelector<SVGLineElement>('.cy')!;
+    const ox = fig.querySelector<HTMLElement>('[data-x]')!;
+    const oy = fig.querySelector<HTMLElement>('[data-y]')!;
+    const pt = svg.createSVGPoint();
+    const fmt = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).padStart(5, '0');
+    svg.addEventListener('pointermove', (e) => {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const p = pt.matrixTransform(ctm.inverse());
+      cx.setAttribute('y1', String(p.y));
+      cx.setAttribute('y2', String(p.y));
+      cy.setAttribute('x1', String(p.x));
+      cy.setAttribute('x2', String(p.x));
+      ox.textContent = fmt(p.x);
+      oy.textContent = fmt(-p.y); // eje Y hacia arriba, como en CAD
+      fig.classList.add('hover');
+    });
+    svg.addEventListener('pointerleave', () => fig.classList.remove('hover'));
+  }
+</script>

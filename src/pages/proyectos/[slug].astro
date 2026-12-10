@@ -1,0 +1,117 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GearDrawing from '../../components/GearDrawing.astro';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const isProd = import.meta.env.PROD;
+  const all = (await getCollection('proyectos', (p) => !(isProd && p.data.draft))).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return all.map((p, i) => ({
+    params: { slug: p.id },
+    props: { p, next: all[(i + 1) % all.length] },
+  }));
+}
+
+interface Props {
+  p: CollectionEntry<'proyectos'>;
+  next: CollectionEntry<'proyectos'>;
+}
+const { p, next } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+
+<Base title={d.title} description={d.summary} sheet={d.code} type="article">
+  <header class="wrap page-head">
+    <a class="mono back link" href="/proyectos/">← Proyectos</a>
+    <p class="kicker" style="margin-top:28px" data-reveal>{d.code} · {d.year}</p>
+    <h1 data-split="load">{d.title}</h1>
+    <p class="lead" data-reveal style="--d:.12s">{d.summary}</p>
+  </header>
+
+  <section class="wrap spec" data-reveal style="--d:.16s">
+    <div><span class="label muted">Estado</span><span>{d.status}</span></div>
+    <div><span class="label muted">Rol</span><span>{d.role}</span></div>
+    <div><span class="label muted">Herramientas</span><span>{d.tools.join(' · ')}</span></div>
+    {d.metrics.map((m) => <div><span class="label muted">{m.k}</span><span class="num">{m.v}</span></div>)}
+  </section>
+
+  {
+    p.id === 'engranaje-evolvente' && (
+      <section class="wrap gear-fig" data-reveal>
+        <GearDrawing />
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <article class="prose">
+        <Content />
+      </article>
+    </div>
+  </section>
+
+  {
+    next.id !== p.id && (
+      <section class="wrap">
+        <a class="next card" href={`/proyectos/${next.id}/`}>
+          <span class="label muted">Siguiente proyecto</span>
+          <span class="nt">{next.data.title} →</span>
+        </a>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .gear-fig {
+    max-width: 560px;
+    margin-top: 40px;
+  }
+  .back {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .page-head h1 {
+    font-size: clamp(42px, 6.4vw, 92px);
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  @media (min-width: 900px) {
+    .spec {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+  }
+  .spec div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 16px 16px 0;
+  }
+  .spec .num {
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nt {
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: clamp(26px, 3vw, 40px);
+    letter-spacing: -0.02em;
+  }
+</style>

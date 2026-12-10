@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Página no encontrada" sheet="404" noindex>
+  <section class="wrap page-head nf">
+    <p class="kicker">Error 404 · Cota fuera de tolerancia</p>
+    <h1>Esta pieza <em class="remate">no existe.</em></h1>
+    <p class="lead">La página que buscas no está en el plano. Puede que se haya movido o que el enlace tenga una errata.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px">
+      <a class="btn" href="/">Volver al inicio <span class="arr">→</span></a>
+      <a class="btn ghost" href="/proyectos/">Ver proyectos</a>
+    </div>
+    <span class="big404" aria-hidden="true">404</span>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 60vh;
+  }
+  .big404 {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: clamp(140px, 24vw, 340px);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line-strong);
+    z-index: -1;
+  }
+</style>

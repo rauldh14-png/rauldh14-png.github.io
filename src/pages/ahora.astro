@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { now } from '../data/site';
+const fecha = new Date(now.updated).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title="Ahora" sheet="07" description="En qué está trabajando Raúl González este mes.">
+  <header class="wrap page-head">
+    <p class="kicker">Ahora</p>
+    <h1>En qué estoy <em class="remate">este mes.</em></h1>
+    <p class="lead">Actualizado el {fecha}. Inspirado en la idea de las páginas <a class="link" href="https://nownownow.com/about" rel="noopener" target="_blank">/now</a>.</p>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <ol class="now">
+        {now.items.map((t, i) => <li data-reveal style={`--d:${i * 0.06}s`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{t}</li>)}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .now {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+    max-width: 900px;
+  }
+  .now li {
+    display: flex;
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .now li span {
+    font-size: 12px;
+    color: var(--red);
+    padding-top: 0.6em;
+  }
+</style>
