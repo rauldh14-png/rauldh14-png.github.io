@@ -5,7 +5,7 @@ titleEn: 'This website: design, 3D and automated deployment'
 summaryEn: 'A custom static site built with Astro, scroll-driven animations, a real-time 3D scene and automatic publishing with GitHub Actions.'
 code: P-04
 year: '2026'
-status: Terminado
+status: En curso
 role: Diseño y desarrollo
 tools: [Astro, Three.js, GSAP, GitHub Actions]
 tags: [web, 3D]

@@ -8,7 +8,8 @@
  *  Con z ≥ 18 no hay socavado con α = 20° (z_min = 2/sin²α ≈ 17).
  *  En el eje intermedio, rueda y piñón llevan la MISMA mano de hélice para que sus empujes axiales se opongan.
  *
- * 72 piezas: carcasa partida (base con patas y tapón + tapa con cáncamo y respiradero), dos tapas laterales,
+ * 72 piezas con criterio de lista de materiales (cada rodamiento, tornillo y arandela = 1; las 58 bolas no se
+ * cuentan aparte). Es la cifra que muestra la portada (src/i18n/home.ts). Desglose: carcasa partida (base con patas y tapón + tapa con cáncamo y respiradero), dos tapas laterales,
  * seis tapas de rodamiento con 24 tornillos, diez tornillos de unión con arandela, tres ejes escalonados,
  * dos chavetas, seis rodamientos rígidos de bolas y cuatro engranajes.
  * Cada pieza lleva su vector de despiece y su tramo dentro de la animación (e de 0 a 1).

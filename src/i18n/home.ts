@@ -16,7 +16,7 @@ export const home = {
     scene: 'Reductor de dos etapas · i = 7,5 · modelo procedural',
     manifestoKicker: 'Cómo trabajo',
     manifesto:
-      'Un buen diseño no se nota: <em>funciona</em>. Detrás hay un modelo limpio, un cálculo que cuadra, una simulación verificada y un documento que cualquiera puede seguir. Ese es el trabajo que me gusta hacer, de la primera cota a la última página.',
+      'Un buen diseño no se nota: <em>funciona</em>. Detrás tiene que haber un modelo limpio, un cálculo que cuadre, una simulación verificada y un documento que cualquiera pueda seguir. Ese es el estándar con el que quiero trabajar, de la primera cota a la última página.',
     fill: 'Diseño · Cálculo · Simulación · ',
     exKicker: 'Capítulo técnico',
     exTitle: 'Despiece de un',
@@ -24,7 +24,7 @@ export const home = {
     exLead: 'Sigue bajando y el reductor de fondo se desmonta en el orden en que lo haría en el taller.',
     exNote: 'Modelo paramétrico de esta web: perfiles de evolvente reales, hélice de 15° y cada eje girando con su relación de transmisión.',
     exStats: [
-      { n: 141, d: 0, k: 'componentes' },
+      { n: 72, d: 0, k: 'piezas' }, // criterio de lista de materiales; desglose en src/scripts/assembly.ts
       { n: 7.5, d: 1, k: 'relación total' },
       { n: 4, d: 0, k: 'engranajes helicoidales' },
       { n: 15, d: 0, k: 'grados de hélice', u: '°' },
@@ -111,7 +111,7 @@ export const home = {
     scene: 'Two-stage reducer · i = 7.5 · procedural model',
     manifestoKicker: 'How I work',
     manifesto:
-      'Good design goes unnoticed: it just <em>works</em>. Behind it there is a clean model, a calculation that adds up, a verified simulation and a document anyone can follow. That is the work I enjoy, from the first dimension to the last page.',
+      'Good design goes unnoticed: it just <em>works</em>. Behind it there has to be a clean model, a calculation that adds up, a verified simulation and a document anyone can follow. That is the standard I want to work to, from the first dimension to the last page.',
     fill: 'Design · Analysis · Simulation · ',
     exKicker: 'Technical chapter',
     exTitle: 'Taking apart a',
@@ -119,7 +119,7 @@ export const home = {
     exLead: 'Keep scrolling and the reducer in the background comes apart in the order I would strip it in the workshop.',
     exNote: 'Parametric model built for this site: true involute profiles, a 15° helix and every shaft turning at its own ratio.',
     exStats: [
-      { n: 141, d: 0, k: 'components' },
+      { n: 72, d: 0, k: 'parts' },
       { n: 7.5, d: 1, k: 'overall ratio' },
       { n: 4, d: 0, k: 'helical gears' },
       { n: 15, d: 0, k: 'helix angle', u: '°' },
