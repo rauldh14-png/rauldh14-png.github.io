@@ -21,6 +21,16 @@ import {
   type Level,
 } from '../data/site';
 import { home } from '../i18n/home';
+import { involuteGear } from '../lib/gear';
+
+// Expedientes: ambiente y motivo de cada proyecto (motivos = iconografía, no CAD)
+const FILE_MOOD: Record<string, string> = {
+  'engranaje-evolvente': 'exp-gear',
+  'control-financiero-taller': 'exp-data',
+  'erp-presupuestos': 'exp-erp',
+  'web-personal': 'exp-web',
+};
+const motifGear = involuteGear({ m: 6, z: 24 });
 
 interface Props {
   lang: Lang;
@@ -44,8 +54,12 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 ---
 
 <!-- ── Portada ─────────────────────────────────────────────────────────── -->
-<section class="hero" data-scene="hero" data-mood="ember">
+<section class="hero" data-scene="hero" data-mood="plano">
   <div class="wrap hero-in">
+    <p class="hero-name" data-reveal style="--d:.05s">
+      <span class="hn-first">{site.firstName}</span> <span class="hn-last">{site.lastName}</span>
+      <span class="hn-dim mono" aria-hidden="true">├── RG · 2026 ──┤</span>
+    </p>
     <p class="kicker" data-scramble>{T.kicker}</p>
     <h1 class="h1" data-chars data-delay="0.15">
       {T.heroA}<br />{T.heroB}<br />{T.heroC} <em class="remate">{T.heroTail}</em>
@@ -53,6 +67,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     <p class="lead hero-lead" data-reveal style="--d:.6s">{T.lead}</p>
     <div class="cta" data-reveal style="--d:.75s">
       <a class="btn grad" href="/proyectos/" data-magnetic>{T.ctaProjects} <span class="arr">→</span></a>
+      <a class="btn ghost" href={en ? '/en/cv/' : '/cv/'} data-magnetic>CV</a>
       <a class="btn ghost" href={en ? '#contact' : '#contacto'} data-magnetic>{T.ctaContact}</a>
     </div>
   </div>
@@ -92,7 +107,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </div>
 
 <!-- ── Manifiesto ──────────────────────────────────────────────────────── -->
-<section class="section manifesto" data-scene="manifesto" data-mood="violet">
+<section class="section manifesto" data-scene="manifesto" data-mood="grafito">
   <div class="wrap">
     <p class="kicker" data-scramble>{T.manifestoKicker}</p>
     <p class="mf" data-words set:html={T.manifesto} />
@@ -103,12 +118,13 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <!-- ── Capítulo: despiece del reductor (fijado mientras se desmonta) ──── -->
-<section class="chapter" data-explode data-scene="explode" data-mood="blueprint" aria-labelledby="ex-title">
+<section class="chapter" data-explode data-scene="explode" data-mood="grafito" aria-labelledby="ex-title">
   <div class="wrap ch-in">
     <div class="ch-text">
       <p class="kicker" data-scramble>{T.exKicker}</p>
       <h2 id="ex-title" class="ch-h" data-morph>{T.exTitle} <em class="remate">{T.exTail}</em></h2>
       <p class="ch-lead muted">{T.exLead}</p>
+      <a class="ch-skip mono" href={en ? '#projects' : '#proyectos'}>{en ? 'Skip chapter' : 'Saltar capítulo'} <span aria-hidden="true">↓</span></a>
       <div class="steps-wrap">
         <span class="steps-rail" aria-hidden="true"><span class="steps-bar" data-bar></span></span>
         <ol class="steps">
@@ -147,8 +163,111 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
   </div>
 </section>
 
+<!-- ── 01 Proyectos: expedientes (panel fijo + fichas que pasan) ─────── -->
+<section class="section dossier" id={id('proyectos', 'projects')} data-dossier data-scene="projects" data-mood="exp-gear">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num" data-scramble>{T.projectsNum}</span>
+      <h2 data-split data-morph>{T.projectsTitle} <em class="remate">{T.projectsTail}</em></h2>
+      <a class="more link" href="/proyectos/" data-reveal>{T.projectsMore} →</a>
+    </div>
+    <div class="dz">
+      <div class="dz-panel" aria-hidden="true">
+        <div class="dz-frame">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          {
+            projects.map((p, i) => (
+              <div class="plate" data-plate={p.id}>
+                <span class="pl-code mono">{p.data.code} · {p.data.year}</span>
+                <span class="pl-n">{String(i + 1).padStart(2, '0')}</span>
+                <svg class="pl-art" viewBox="-110 -110 220 220">
+                  {p.id === 'engranaje-evolvente' && (
+                    <g>
+                      <circle r={motifGear.r} class="ln dash" />
+                      <circle r={motifGear.rb} class="ln faint" />
+                      <path d={motifGear.path} class="ln draw" pathLength="1" />
+                      <circle r="14" class="ln draw" pathLength="1" />
+                      <path d="M -100 0 H 100 M 0 -100 V 100" class="ln axis" />
+                    </g>
+                  )}
+                  {p.id === 'control-financiero-taller' && (
+                    <g>
+                      <rect x="-90" y="-70" width="180" height="140" class="ln draw" pathLength="1" />
+                      {[0, 1, 2, 3, 4, 5].map((r) => (
+                        <path d={`M -90 ${-70 + (r + 1) * 20} H 90`} class="ln faint" />
+                      ))}
+                      <path d="M -40 -70 V 70 M 10 -70 V 70" class="ln faint" />
+                      {[28, 52, 40, 76, 60, 96].map((h, k) => (
+                        <rect x={-80 + k * 28} y={60 - h} width="14" height={h} class="bar" style={`--k:${k}`} />
+                      ))}
+                    </g>
+                  )}
+                  {p.id === 'erp-presupuestos' && (
+                    <g>
+                      <rect x="-30" y="-24" width="60" height="48" class="ln draw" pathLength="1" />
+                      {[[-80, -80], [50, -80], [-80, 56], [50, 56]].map(([x, y]) => (
+                        <rect x={x} y={y} width="30" height="24" class="ln draw" pathLength="1" />
+                      ))}
+                      <path d="M -50 -56 L -30 -24 M 65 -56 L 30 -24 M -50 56 L -30 24 M 65 56 L 30 24" class="ln axis" />
+                      <text x="0" y="5" class="lbl">ERP</text>
+                    </g>
+                  )}
+                  {p.id === 'web-personal' && (
+                    <g>
+                      <rect x="-95" y="-70" width="190" height="140" rx="6" class="ln draw" pathLength="1" />
+                      <path d="M -95 -52 H 95" class="ln faint" />
+                      <circle cx="-84" cy="-61" r="3" class="ln" /><circle cx="-74" cy="-61" r="3" class="ln" />
+                      <circle cx="-10" cy="10" r="38" class="ln draw" pathLength="1" />
+                      <circle cx="44" cy="10" r="20" class="ln draw" pathLength="1" />
+                      <path d="M -10 -28 V 48 M -48 10 H 64" class="ln axis" />
+                    </g>
+                  )}
+                </svg>
+                <span class="pl-stamp mono">{T.status[p.data.status]}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <ol class="dz-files">
+        {
+          projects.map((p, i) => (
+            <li class="file" data-file={p.id} data-mood={FILE_MOOD[p.id] ?? 'grafito'}>
+              <a href={`/proyectos/${p.id}/`} class="file-in" data-spot>
+                <div class="pc-top">
+                  <span class="mono code">{p.data.code}</span>
+                  <span class:list={['chip', { blue: p.data.status !== 'Terminado' }]}>
+                    <span class:list={['dot', { blue: p.data.status !== 'Terminado' }]} />
+                    {T.status[p.data.status]}
+                  </span>
+                </div>
+                <h3>{(en && p.data.titleEn) || p.data.title}</h3>
+                <p class="muted">{(en && p.data.summaryEn) || p.data.summary}</p>
+                {p.data.metrics.length > 0 && (
+                  <dl class="metrics">
+                    {p.data.metrics.slice(0, 3).map((m) => (
+                      <div>
+                        <dt class="mono">{m.k}</dt>
+                        <dd>{m.v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <div class="pc-foot">
+                  <span class="mono tools">{p.data.tools.slice(0, 4).join(' · ')}</span>
+                  <span class="go mono">{en ? 'Open file' : 'Abrir expediente'} →</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
 <!-- ── 01 Perfil ───────────────────────────────────────────────────────── -->
-<section class="section" id={id('perfil', 'profile')} data-scene="profile" data-mood="ember">
+<section class="section" id={id('perfil', 'profile')} data-scene="profile" data-mood="grafito">
   <div class="wrap profile">
     <div class="profile-head">
       <p class="num mono muted" data-scramble>{T.profileNum}</p>
@@ -177,7 +296,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <!-- ── 02 Competencias ─────────────────────────────────────────────────── -->
-<section class="section" id={id('competencias', 'skills')} data-scene="skills" data-mood="ocean">
+<section class="section" id={id('competencias', 'skills')} data-scene="skills" data-mood="banco">
   <div class="wrap">
     <div class="section-head">
       <span class="num" data-scramble>{T.skillsNum}</span>
@@ -210,88 +329,8 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
   </div>
 </section>
 
-<!-- ── 03 Servicios ────────────────────────────────────────────────────── -->
-<section class="section" id={id('servicios', 'services')} data-scene="services" data-mood="violet">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="num" data-scramble>{T.servicesNum}</span>
-      <h2 data-split data-morph>{T.servicesTitle} <em class="remate">{T.servicesTail}</em></h2>
-    </div>
-    <ol class="svc">
-      {
-        services.map((s, i) => (
-          <li class="svc-row" data-reveal style={`--d:${i * 0.06}s`}>
-            <span class="mono svc-code">{s.code}</span>
-            <h3>{s.title[lang]}</h3>
-            <p class="muted">{s.text[lang]}</p>
-            <span class="mono svc-out">
-              {T.servicesOut} · {tx(s.out)}
-            </span>
-            <span class="svc-go" aria-hidden="true">
-              →
-            </span>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-</section>
-
-<!-- ── 04 Proyectos (carril horizontal en escritorio) ──────────────────── -->
-<section class="section projects" data-hscroll data-scene="projects" data-mood="sunset">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="num" data-scramble>{T.projectsNum}</span>
-      <h2 data-split data-morph>{T.projectsTitle} <em class="remate">{T.projectsTail}</em></h2>
-      <a class="more link" href="/proyectos/" data-reveal>{T.projectsMore} →</a>
-    </div>
-  </div>
-  <div class="rail">
-    <div class="track-p" data-track>
-      {
-        projects.map((p, i) => (
-          <a class="card pcard" href={`/proyectos/${p.id}/`} data-spot data-tilt="5" data-reveal style={`--d:${i * 0.08}s`}>
-            <div class="pc-top">
-              <span class="mono code">{p.data.code}</span>
-              <span class:list={['chip', { blue: p.data.status !== 'Terminado' }]}>
-                <span class:list={['dot', { blue: p.data.status !== 'Terminado' }]} />
-                {T.status[p.data.status]}
-              </span>
-            </div>
-            <span class="big-n" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3>{(en && p.data.titleEn) || p.data.title}</h3>
-            <p class="muted">{(en && p.data.summaryEn) || p.data.summary}</p>
-            {p.data.metrics.length > 0 && (
-              <dl class="metrics">
-                {p.data.metrics.slice(0, 3).map((m) => (
-                  <div>
-                    <dt class="mono">{m.k}</dt>
-                    <dd>{m.v}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            <div class="pc-foot">
-              <span class="mono tools">{p.data.tools.slice(0, 4).join(' · ')}</span>
-              <span class="go" aria-hidden="true">
-                →
-              </span>
-            </div>
-          </a>
-        ))
-      }
-      <a class="card pcard more-card" href="/proyectos/" data-spot data-reveal>
-        <span class="mono muted">{T.projectsMore}</span>
-        <span class="mc">→</span>
-      </a>
-    </div>
-  </div>
-</section>
-
 <!-- ── 05 Galería ──────────────────────────────────────────────────────── -->
-<section class="section gallery" data-scene="gallery" data-mood="blueprint">
+<section class="section gallery" data-scene="gallery" data-mood="plano">
   <div class="wrap">
     <div class="section-head">
       <span class="num" data-scramble>{T.galleryNum}</span>
@@ -319,7 +358,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <!-- ── 06 Herramientas y equipo ────────────────────────────────────────── -->
-<section class="section" data-scene="tools" data-mood="ocean">
+<section class="section" data-scene="tools" data-mood="banco">
   <div class="wrap">
     <div class="section-head">
       <span class="num" data-scramble>{T.toolsNum}</span>
@@ -363,7 +402,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <!-- ── 07 Trayectoria ──────────────────────────────────────────────────── -->
-<section class="section" data-scene="timeline" data-mood="ember">
+<section class="section" data-scene="timeline" data-mood="ambar">
   <div class="wrap">
     <div class="section-head">
       <span class="num" data-scramble>{T.timelineNum}</span>
@@ -392,7 +431,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <!-- ── 08 Lo que busco ─────────────────────────────────────────────────── -->
-<section class="section" id={id('busco', 'looking')} data-scene="goal" data-mood="violet">
+<section class="section" id={id('busco', 'looking')} data-scene="goal" data-mood="grafito">
   <div class="wrap">
     <div class="section-head">
       <span class="num" data-scramble>{T.goalNum}</span>
@@ -423,7 +462,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 <!-- ── 09 Blog ─────────────────────────────────────────────────────────── -->
 {
   posts.length > 0 && (
-    <section class="section" data-scene="timeline" data-mood="ocean">
+    <section class="section" data-scene="timeline" data-mood="ambar">
       <div class="wrap">
         <div class="section-head">
           <span class="num" data-scramble>
@@ -448,7 +487,7 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 }
 
 <!-- ── Cierre ──────────────────────────────────────────────────────────── -->
-<section class="wrap closing" id={id('contacto', 'contact')} data-scene="contact" data-mood="sunset">
+<section class="wrap closing" id={id('contacto', 'contact')} data-scene="contact" data-mood="grafito">
   <div class="band" data-reveal>
     <p class="kicker" style="color:#fff">{T.closeKicker}</p>
     <h2 data-split data-morph>{T.closeTitle} <em class="remate">{T.closeTail}</em></h2>
@@ -465,6 +504,45 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
 </section>
 
 <style>
+  /* Nombre en la portada (P5) */
+  .hero-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 14px;
+    margin: 0 0 18px;
+    font-family: var(--f-serif);
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.1;
+  }
+  .hn-last {
+    font-style: italic;
+  }
+  .hn-dim {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .ch-skip {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin: 4px 0 18px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 3px;
+  }
+  .ch-skip:hover,
+  .ch-skip:focus-visible {
+    color: var(--red);
+    border-color: var(--red);
+  }
+
   /* Portada */
   .hero {
     position: relative;
@@ -482,10 +560,10 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     justify-content: center;
   }
   .h1 {
-    font-size: clamp(46px, 7.2vw, 112px);
+    font-size: clamp(44px, 6.4vw, 100px);
     line-height: 0.96;
     letter-spacing: -0.035em;
-    margin: 24px 0 28px;
+    margin: 18px 0 22px;
     max-width: 13ch;
   }
   .hero-lead {
@@ -819,45 +897,173 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     background: var(--blue);
   }
 
-  /* Proyectos */
-  .rail {
-    padding: 0 var(--gutter);
-    max-width: 1240px;
-    margin: 0 auto;
-  }
-  .track-p {
+  /* Proyectos: expedientes (panel fijo + fichas que pasan) */
+  .dz {
     display: grid;
-    gap: 18px;
+    gap: 28px;
   }
-  @media (min-width: 760px) {
-    .track-p {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .dz-panel {
+    display: none;
   }
-  @media (min-width: 1100px) {
-    .projects .rail {
-      max-width: none;
-      padding-left: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter)));
+  @media (min-width: 1000px) {
+    .dz {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(32px, 5vw, 80px);
+      align-items: start;
     }
-    .track-p {
-      display: flex;
-      width: max-content;
-      gap: 24px;
-      padding-right: 10vw;
-    }
-    .pcard {
-      width: 440px;
-      min-height: 520px;
-    }
-    .more-card {
-      width: 300px;
+    .dz-panel {
+      display: block;
+      position: sticky;
+      top: 12vh;
+      height: 76vh;
     }
   }
-  .pcard {
+  .dz-frame {
+    position: relative;
+    height: 100%;
+    border: 1px solid var(--line);
+    background: rgb(12 11 11 / 0.35);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+  }
+  .corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--red);
+    border-style: solid;
+    border-width: 0;
+    z-index: 2;
+  }
+  .corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  .corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+  .corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+  .corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+  .plate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 28px 30px;
+    opacity: 0;
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    transition:
+      opacity 0.5s var(--ease),
+      clip-path 0.9s var(--ease);
+  }
+  .plate.on {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .pl-code {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--red);
+  }
+  .pl-n {
+    position: absolute;
+    right: 22px;
+    top: 6px;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: clamp(110px, 12vw, 190px);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(238 233 223 / 0.18);
+  }
+  .pl-art {
+    align-self: center;
+    justify-self: center;
+    width: min(78%, 420px);
+    height: auto;
+    overflow: visible;
+  }
+  .pl-stamp {
+    justify-self: end;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 1px solid var(--red);
+    color: var(--red);
+    transform: rotate(-4deg);
+  }
+  .ln {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+  .ln.faint { stroke: rgb(238 233 223 / 0.18); }
+  .ln.dash { stroke: var(--red); stroke-dasharray: 6 3 1 3; }
+  .ln.axis { stroke: rgb(92 134 242 / 0.6); stroke-dasharray: 10 4 2 4; }
+  .ln.draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease) 0.15s;
+  }
+  .plate.on .ln.draw { stroke-dashoffset: 0; }
+  .bar {
+    fill: rgb(43 179 192 / 0.55);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 0.8s var(--ease) calc(0.4s + var(--k) * 0.08s);
+  }
+  .plate.on .bar { transform: scaleY(1); }
+  .lbl {
+    fill: var(--text);
+    font: 600 14px var(--f-mono);
+    letter-spacing: 0.2em;
+    text-anchor: middle;
+  }
+  .dz-files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(18px, 3vh, 32px);
+  }
+  @media (min-width: 1000px) {
+    .dz-files {
+      padding: 6vh 0 20vh;
+      gap: 26vh;
+    }
+  }
+  .file-in {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    will-change: transform;
+    padding: clamp(22px, 3vw, 34px);
+    border: 1px solid var(--line);
+    background: rgb(12 11 11 / 0.55);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      border-color 0.4s,
+      background 0.4s,
+      transform 0.5s var(--ease);
+  }
+  .file.on .file-in {
+    border-color: var(--line-strong);
+    background: rgb(20 19 18 / 0.78);
+  }
+  @media (min-width: 1000px) {
+    .file:not(.on) .file-in {
+      opacity: 0.45;
+      transform: translateX(14px);
+    }
+    .file .file-in {
+      transition:
+        opacity 0.5s,
+        border-color 0.4s,
+        background 0.4s,
+        transform 0.5s var(--ease);
+    }
+  }
+  .file-in:hover,
+  .file-in:focus-visible {
+    border-color: var(--red);
   }
   .pc-top {
     display: flex;
@@ -869,23 +1075,14 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     color: var(--red);
     letter-spacing: 0.16em;
   }
-  .big-n {
-    font-family: var(--f-serif);
-    font-style: italic;
-    font-size: 110px;
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 1px rgb(238 233 223 / 0.22);
-    margin: 10px 0 4px;
-  }
-  .pcard h3 {
-    font-size: clamp(26px, 2.4vw, 32px);
+  .file-in h3 {
+    font-size: clamp(26px, 2.6vw, 36px);
     line-height: 1.06;
   }
-  .pcard p {
+  .file-in p {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 15.5px;
+    line-height: 1.6;
   }
   .metrics {
     display: grid;
@@ -904,15 +1101,14 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
   .metrics dd {
     margin: 4px 0 0;
     font-family: var(--f-serif);
-    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
     font-size: 21px;
     line-height: 1.1;
   }
   .pc-foot {
-    margin-top: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding-top: 10px;
   }
   .tools {
@@ -920,32 +1116,18 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     color: var(--text-2);
   }
   .go {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid var(--line-strong);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    transition:
-      background 0.35s var(--ease),
-      color 0.35s,
-      transform 0.35s var(--ease);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--red);
   }
-  .pcard:hover .go {
-    background: var(--text);
-    color: var(--bg);
-    transform: rotate(-45deg);
-  }
-  .more-card {
-    justify-content: space-between;
-    min-height: 220px;
-  }
-  .mc {
-    font-family: var(--f-serif);
-    font-size: 80px;
-    line-height: 1;
-    align-self: flex-end;
+  @media (prefers-reduced-motion: reduce) {
+    .plate,
+    .ln.draw,
+    .bar {
+      transition: none;
+    }
   }
 
   /* Trayectoria */
@@ -1269,95 +1451,6 @@ const lvl = (l: Level) => (en ? levelEn[l] : l);
     }
     .step.on {
       transform: none;
-    }
-  }
-
-  /* Servicios: filas que se encienden al pasar */
-  .svc {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .svc-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px 32px;
-    padding: 26px 8px;
-    border-bottom: 1px solid var(--line);
-    isolation: isolate;
-  }
-  .svc-row::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 18px;
-    background: linear-gradient(100deg, rgb(239 90 76 / 0.14), rgb(155 108 240 / 0.12) 50%, rgb(92 134 242 / 0.14));
-    opacity: 0;
-    transform: scaleY(0.6);
-    transition:
-      opacity 0.45s var(--ease),
-      transform 0.45s var(--ease);
-  }
-  .svc-row:hover::before {
-    opacity: 1;
-    transform: none;
-  }
-  @media (min-width: 900px) {
-    .svc-row {
-      grid-template-columns: 90px minmax(0, 1.05fr) minmax(0, 1.2fr) auto;
-      align-items: center;
-      padding: 30px 18px;
-    }
-    .svc-out {
-      grid-column: 2 / 4;
-    }
-    .svc-go {
-      grid-column: 4;
-      grid-row: 1 / 3;
-    }
-  }
-  .svc-code {
-    font-size: 11.5px;
-    color: var(--red);
-  }
-  .svc-row h3 {
-    font-size: clamp(26px, 2.8vw, 40px);
-    transition: transform 0.45s var(--ease);
-  }
-  .svc-row:hover h3 {
-    transform: translateX(10px);
-  }
-  .svc-row p {
-    margin: 0;
-    font-size: 15.5px;
-  }
-  .svc-out {
-    font-size: 10.5px;
-    color: var(--text-3);
-  }
-  .svc-go {
-    display: none;
-  }
-  @media (min-width: 900px) {
-    .svc-go {
-      display: grid;
-      place-items: center;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 1px solid var(--line-strong);
-      transition:
-        transform 0.45s var(--ease),
-        background 0.45s var(--ease),
-        color 0.45s;
-    }
-    .svc-row:hover .svc-go {
-      transform: rotate(-45deg);
-      background: var(--text);
-      color: var(--bg);
     }
   }
 

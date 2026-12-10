@@ -10,7 +10,7 @@ import { buildDebris, buildReducer, type Highlight } from './assembly';
 
 declare global {
   interface Window {
-    __scene?: { name: string; explode: number; step: Highlight };
+    __scene?: { name: string; explode: number; step: Highlight; cut?: number };
   }
 }
 
@@ -27,7 +27,7 @@ interface Shot {
 
 const SHOTS: Record<string, { d: Shot; m: Shot }> = {
   hero: {
-    d: { x: 0.22, y: -0.02, s: 0.52, rx: -0.5, ry: -0.75, e: 0, bp: 0, op: 1 },
+    d: { x: 0.27, y: -0.02, s: 0.46, rx: -0.5, ry: -0.75, e: 0, bp: 0, op: 1 },
     m: { x: 0.24, y: 0.36, s: 0.3, rx: -0.5, ry: -0.75, e: 0, bp: 0, op: 0.42 },
   },
   manifesto: {
@@ -51,7 +51,7 @@ const SHOTS: Record<string, { d: Shot; m: Shot }> = {
     m: { x: 0, y: 0, s: 0.3, rx: -0.2, ry: 2.4, e: 0.5, bp: 0.6, op: 0.18 },
   },
   projects: {
-    d: { x: 0.0, y: 0.32, s: 0.4, rx: -0.9, ry: 3.2, e: 0.1, bp: 0.3, op: 0.25 },
+    d: { x: 0.34, y: -0.3, s: 0.32, rx: -0.9, ry: 3.2, e: 0.1, bp: 0.6, op: 0.14 },
     m: { x: 0, y: 0.3, s: 0.3, rx: -0.9, ry: 3.2, e: 0.1, bp: 0.3, op: 0.18 },
   },
   gallery: {
@@ -83,6 +83,7 @@ export function initScene(canvas: HTMLCanvasElement) {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
+  renderer.localClippingEnabled = true; // corte de sección del capítulo de despiece
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
@@ -137,21 +138,28 @@ export function initScene(canvas: HTMLCanvasElement) {
   );
 
   // Estado suavizado
-  const cur: Shot = { ...SHOTS.hero.d };
+  const cur: Shot = { ...SHOTS.hero.d, bp: 1 };
   let curE = 0;
+  let curCut = 0;
+  let skip = 0;
   const t0 = performance.now();
   setTimeout(() => (canvas.style.transition = 'none'), 1400);
 
   const frame = () => {
+    // Con el lienzo casi transparente (secciones de lectura) basta con 30 fps: menos GPU y batería (P9)
+    if (!reduce && cur.op < 0.3 && (skip = (skip + 1) % 2) === 1) return;
     const time = reduce ? 0 : (performance.now() - t0) / 1000;
     const st = window.__scene ?? { name: 'hero', explode: 0, step: 'none' as Highlight };
     const shot = (SHOTS[st.name] ?? SHOTS.hero)[narrow ? 'm' : 'd'];
     const k = reduce ? 1 : 0.06;
     for (const key of Object.keys(cur) as (keyof Shot)[]) {
-      if (key === 'e') continue;
+      if (key === 'e' || (key === 'bp' && st.name === 'hero')) continue;
       cur[key] += (shot[key] - cur[key]) * k;
     }
+    // Portada: el reductor nace como plano (alámbrico) y se vuelve sólido en los primeros 600 px de scroll
+    if (st.name === 'hero') cur.bp += (Math.max(0, 1 - window.scrollY / 600) - cur.bp) * (reduce ? 1 : 0.08);
     const targetE = shot.e < 0 ? st.explode : shot.e;
+    curCut += ((st.name === 'explode' ? (st.cut ?? 0) : 0) - curCut) * (reduce ? 1 : 0.15);
     curE += (targetE - curE) * (reduce ? 1 : shot.e < 0 ? 0.2 : 0.05);
 
     pointer.x += (pointer.tx - pointer.x) * 0.05;
@@ -166,7 +174,7 @@ export function initScene(canvas: HTMLCanvasElement) {
     rig.rotation.set(cur.rx + pointer.y * 0.06 + 0.03 * Math.sin(time * 0.31), cur.ry + 0.14 * Math.sin(time * 0.23) + pointer.x * 0.1, 0);
 
     // Giro del tren: lento por sí mismo y además con el scroll
-    reducer.update(curE, time * 0.5 + y * 0.004, cur.bp, st.name === 'explode' ? st.step : 'none', reduce ? 1 : 0.12);
+    reducer.update(curE, time * 0.5 + y * 0.004, cur.bp, st.name === 'explode' ? st.step : 'none', reduce ? 1 : 0.12, curCut);
     debris.update(y, time, vw / 2, vh / 2, camera.position.z, cur.bp);
 
     red.intensity = 4 * (1 - cur.bp * 0.7);

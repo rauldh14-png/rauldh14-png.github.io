@@ -320,7 +320,7 @@ export const gallery: { src: string; w: number; h: number; title: L; note: L; wi
     w: 1200,
     h: 1200,
     title: { es: 'Vista explosionada', en: 'Exploded view' },
-    note: { es: '72 piezas separadas por orden de montaje', en: '72 parts, separated in assembly order' },
+    note: { es: 'Piezas separadas por orden de montaje', en: 'Parts separated in assembly order' },
   },
   {
     src: '/media/reductor-plano.webp',

@@ -19,6 +19,7 @@ import {
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
+  DoubleSide,
   EdgesGeometry,
   ExtrudeGeometry,
   Group,
@@ -31,6 +32,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   Path,
+  Plane,
   Shape,
   SphereGeometry,
   TorusGeometry,
@@ -144,6 +146,10 @@ export function buildReducer() {
     looks[key] = { solid, edge, op };
     return looks[key];
   };
+  // Plano de corte (sección): se aplica solo a carcasa, tapa y tapas laterales.
+  // Se define en coordenadas locales y se lleva a coordenadas de mundo en cada fotograma.
+  const cutLocal = new Plane(new Vector3(0, 0, -1), 400);
+  const cutWorld = new Plane();
   const steel1 = look('stage1', 0x3d3b38, 0.92, 0.26);
   const steel2 = look('stage2', 0x3d3b38, 0.92, 0.26);
   const shaftL = look('shafts', 0xa7a196, 1, 0.18);
@@ -153,6 +159,11 @@ export function buildReducer() {
   const coverL = look('cover', 0x2a4c8f, 0.5, 0.42, 0.3);
   const plateL = look('plates', 0x2a4c8f, 0.5, 0.42, 0.34);
   const miscL = look('misc', 0x8d877d, 0.9, 0.3);
+  for (const l of [housL, coverL, plateL]) {
+    l.solid.clippingPlanes = [cutWorld];
+    l.solid.side = DoubleSide;
+    l.edge.clippingPlanes = [cutWorld];
+  }
 
   const add = (parent: Object3D, geo: BufferGeometry, l: { solid: MeshStandardMaterial; edge: LineBasicMaterial }, edges = true, thr = 30) => {
     const g = new Group();
@@ -419,8 +430,13 @@ export function buildReducer() {
    * @param bp  modo «plano azul» 0–1
    * @param hl  pieza resaltada
    * @param ease  suavizado del resaltado (1 = inmediato)
+   * @param cut   corte de sección 0–1 (0 = sin corte; 1 = media carcasa delantera retirada)
    */
-  const update = (e: number, th: number, bp: number, hl: Highlight, ease = 0.12) => {
+  const update = (e: number, th: number, bp: number, hl: Highlight, ease = 0.12, cut = 0) => {
+    // z local del plano: de +400 (fuera de la pieza) a 0 (plano medio de los engranajes)
+    cutLocal.constant = 400 * (1 - cut);
+    pivot.updateMatrixWorld();
+    cutWorld.copy(cutLocal).applyMatrix4(root.matrixWorld);
     if (Math.abs(e - lastE) > 1e-4) {
       for (const p of parts) {
         const t = smooth(p.span[0], p.span[1], e);

@@ -166,12 +166,17 @@ function scramble(el: HTMLElement, duration = 900) {
 }
 
 // ── Colores del fondo por sección ───────────────────────────────────────────
+// Ambientes de la FASE C (docs/PROPUESTA_FASE_C.md §5.2): un tono de fondo por etapa y UN acento.
+// Los cinco canales del fondo se mantienen, pero dentro de la misma familia de color (sin arcoíris).
 const MOODS: Record<string, Record<string, string>> = {
-  ember: { '--c1': '#d63a2f', '--c2': '#1e4fd6', '--c3': '#8c50e6', '--c4': '#e8923a', '--c5': '#2bb3c0', '--grid': '0.045' },
-  violet: { '--c1': '#8c50e6', '--c2': '#d63a2f', '--c3': '#c045b8', '--c4': '#5c86f2', '--c5': '#e8923a', '--grid': '0.04' },
-  blueprint: { '--c1': '#1e4fd6', '--c2': '#0e7490', '--c3': '#3b5bdb', '--c4': '#2bb3c0', '--c5': '#5c86f2', '--grid': '0.1' },
-  ocean: { '--c1': '#2bb3c0', '--c2': '#1e4fd6', '--c3': '#6b4fd8', '--c4': '#0e7490', '--c5': '#d63a2f', '--grid': '0.05' },
-  sunset: { '--c1': '#e8923a', '--c2': '#d63a2f', '--c3': '#c045b8', '--c4': '#8c50e6', '--c5': '#1e4fd6', '--grid': '0.04' },
+  plano: { '--c1': '#1e4fd6', '--c2': '#0b2a66', '--c3': '#16357f', '--c4': '#0e1f45', '--c5': '#5c86f2', '--grid': '0.1' },
+  grafito: { '--c1': '#3a1512', '--c2': '#1c1a19', '--c3': '#2a2624', '--c4': '#d63a2f', '--c5': '#141312', '--grid': '0.05' },
+  'exp-gear': { '--c1': '#5c2a0e', '--c2': '#2a1a10', '--c3': '#f2a541', '--c4': '#3a2414', '--c5': '#1a120c', '--grid': '0.06' },
+  'exp-data': { '--c1': '#0e3b3f', '--c2': '#0b2427', '--c3': '#2bb3c0', '--c4': '#0f2f33', '--c5': '#091a1c', '--grid': '0.06' },
+  'exp-erp': { '--c1': '#1e2f6b', '--c2': '#101a3a', '--c3': '#5c86f2', '--c4': '#16224d', '--c5': '#0b1026', '--grid': '0.06' },
+  'exp-web': { '--c1': '#4a1714', '--c2': '#1e1110', '--c3': '#ef5a4c', '--c4': '#2c1513', '--c5': '#140b0a', '--grid': '0.06' },
+  banco: { '--c1': '#23272b', '--c2': '#15181b', '--c3': '#3a4047', '--c4': '#1b1f23', '--c5': '#101214', '--grid': '0.05' },
+  ambar: { '--c1': '#4a3110', '--c2': '#1f160b', '--c3': '#f2a541', '--c4': '#2b1e0e', '--c5': '#120e0a', '--grid': '0.04' },
 };
 const setMood = (m: string, instant = false) => {
   const v = MOODS[m];
@@ -179,7 +184,7 @@ const setMood = (m: string, instant = false) => {
   if (instant || reduce) Object.entries(v).forEach(([k, val]) => root.style.setProperty(k, val));
   else gsap.to(root, { ...v, duration: 1.4, ease: 'power2.out', overwrite: 'auto' });
 };
-setMood('ember', true);
+setMood('plano', true);
 
 // Los tramos fijados se crean antes que el resto para que los demás disparadores cuenten con su espacio.
 // ── Capítulo de despiece (fijado) ───────────────────────────────────────────
@@ -198,13 +203,18 @@ if (chapter) {
   ScrollTrigger.create({
     trigger: chapter,
     start: 'top top',
-    end: () => `+=${window.innerHeight * (reduce ? 1.5 : 3.2)}`,
+    end: () => `+=${window.innerHeight * (reduce ? 1.5 : 2.0)}`, // presupuesto FASE C: 2,0 pantallas
     pin: true,
     scrub: true,
     refreshPriority: 2,
     onUpdate: (self) => {
-      window.__scene!.explode = self.progress;
-      setStep(self.progress);
+      // Fase 1 (0–12 %): corte de sección. Después, despiece por pasos; el corte se retira al irse la tapa.
+      const p = self.progress;
+      const sm = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+      window.__scene!.cut = sm(0, 0.12, p) * (1 - sm(0.3, 0.45, p));
+      const e = sm(0.1, 1, p);
+      window.__scene!.explode = e;
+      setStep(e);
     },
     onToggle: (self) => {
       if (self.isActive) window.__scene!.name = 'explode';
@@ -213,20 +223,28 @@ if (chapter) {
   setStep(0);
 }
 
-// ── Carril horizontal de proyectos (escritorio) ─────────────────────────────
-if (!reduce) {
-  gsap.matchMedia().add('(min-width: 1100px)', () => {
-    $$('[data-hscroll]').forEach((sec) => {
-      const track = sec.querySelector<HTMLElement>('[data-track]');
-      if (!track) return;
-      const dist = () => Math.max(0, track.scrollWidth - sec.clientWidth);
-      gsap.to(track, {
-        x: () => -dist(),
-        ease: 'none',
-        scrollTrigger: { trigger: sec, start: 'top 10%', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 1 },
-      });
-    });
-  });
+// ── Expedientes (proyectos): el panel fijo muestra el expediente activo ──────
+const dossier = document.querySelector<HTMLElement>('[data-dossier]');
+if (dossier) {
+  const cards = $$('[data-file]', dossier);
+  const plates = $$('[data-plate]', dossier);
+  const show = (key: string) => {
+    plates.forEach((pl) => pl.classList.toggle('on', pl.dataset.plate === key));
+    cards.forEach((c) => c.classList.toggle('on', c.dataset.file === key));
+  };
+  cards.forEach((c) =>
+    ScrollTrigger.create({
+      trigger: c,
+      start: 'top 55%',
+      end: 'bottom 45%',
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        show(c.dataset.file!);
+        if (c.dataset.mood) setMood(c.dataset.mood);
+      },
+    }),
+  );
+  if (cards[0]) show(cards[0].dataset.file!);
 }
 
 // ── Escena 3D por sección ───────────────────────────────────────────────────
@@ -341,6 +359,8 @@ if (reduce) {
   });
 
   // ── Bloques ───────────────────────────────────────────────────────────────
+  // La portada aparece por tiempo (retardos --d en CSS), no por scroll: sus botones deben verse siempre al cargar
+  $$('.hero [data-reveal]').forEach((el) => el.classList.add('in'));
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 92%',
     once: true,
