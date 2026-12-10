@@ -24,7 +24,7 @@ export const site = {
   photo: '',
   /** Enlaces públicos. Deja la cadena vacía para ocultar el icono. */
   links: {
-    github: '', // ⟶ REVISAR: p. ej. 'https://github.com/USUARIO'
+    github: 'https://github.com/rauldh14-png',
     linkedin: '', // ⟶ REVISAR: p. ej. 'https://www.linkedin.com/in/…'
   },
   role: { es: 'Ingeniero mecánico', en: 'Mechanical engineer' } as L,

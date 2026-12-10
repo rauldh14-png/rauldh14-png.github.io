@@ -12,7 +12,7 @@ import rehypeKatex from 'rehype-katex';
  * Se puede sobrescribir sin tocar el código con la variable SITE_URL
  * (el workflow de despliegue la toma de la variable de repositorio del mismo nombre).
  */
-const SITE = process.env.SITE_URL || 'https://rauldh14.github.io';
+const SITE = process.env.SITE_URL || 'https://rauldh14-png.github.io';
 
 export default defineConfig({
   site: SITE,
